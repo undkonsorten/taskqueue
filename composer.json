@@ -1,6 +1,6 @@
 {
 	"name": "undkonsorten/taskqueue",
-	"description": "Provides a task queue for other extensions to use.",
+	"description": "Taskqueue - Provides a task queue for other extensions to use.",
 	"license": [
 		"GPL-2.0+"
 	],
@@ -97,7 +97,10 @@
 		},
 		"typo3/cms": {
 			"extension-key": "taskqueue",
-			"web-dir": ".Build/public"
+			"web-dir": ".Build/public",
+			"Package": {
+				"providesPackages": {}
+			}
 		}
 	},
 	"scripts": {
