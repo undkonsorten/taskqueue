@@ -1,4 +1,5 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+			xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
 			data-namespace-typo3-fluid="true">
 
 <div class="search-form">
@@ -22,13 +23,42 @@
 													 options="{status}"
 													 optionValueField="uid"
 													 optionLabelField="title"/>
-						<f:form.button class="btn btn-default">
-							<f:translate key='module.filter'></f:translate>
-						</f:form.button>
-
+					</div>
+				</div>
+				<div class="col">
+					<label for="dateField"><f:translate key="module.filter.dateField"/></label>
+					<f:form.select id="dateField" class="form-select" property="dateField" options="{dateFields}"/>
+				</div>
+				<div class="col">
+					<label for="dateFrom"><f:translate key="module.filter.dateFrom"/></label>
+					<f:form.textfield type="date" id="dateFrom" class="form-control" property="dateFrom"/>
+				</div>
+				<div class="col">
+					<label for="dateTill"><f:translate key="module.filter.dateTill"/></label>
+					<f:form.textfield type="date" id="dateTill" class="form-control" property="dateTill"/>
+				</div>
+				<div class="col">
+					<div class="btn-group">
+						<f:form.button class="btn btn-default"><f:translate key="module.filter"/></f:form.button>
+						<f:if condition="{filterActive}">
+							<f:link.action action="list" class="btn btn-default" title="{f:translate(key: 'module.filter.reset')}">
+								<core:icon identifier="actions-close" size="small"/>
+								<f:translate key="module.filter.reset"/>
+							</f:link.action>
+						</f:if>
 					</div>
 				</div>
 			</div>
+			<p class="mt-2 mb-0 text-body-secondary">
+				<f:if condition="{demand.orderBy}">
+					<f:then>
+						<f:link.action action="list" arguments="{demand: executionOrderDemand, currentPage: 1}"><f:translate key="module.sort.resetToExecutionOrder"/></f:link.action>
+					</f:then>
+					<f:else>
+						<f:translate key="module.sort.executionOrder"/>
+					</f:else>
+				</f:if>
+			</p>
 		</fieldset>
 	</f:form>
 </div>

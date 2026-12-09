@@ -119,4 +119,57 @@ final class DemandTest extends UnitTestCase
 
         self::assertSame(QueryInterface::ORDER_ASCENDING, $this->subject->getToggledDirectionFor('name'));
     }
+
+    #[Test]
+    public function dateFilterDefaultsToCreatedWithoutRange(): void
+    {
+        self::assertSame('crdate', $this->subject->getDateField());
+        self::assertNull($this->subject->getDateFrom());
+        self::assertNull($this->subject->getDateTill());
+    }
+
+    #[Test]
+    public function invalidDateFieldFallsBackToCreated(): void
+    {
+        $this->subject->setDateField('lastRun');
+        self::assertSame('lastRun', $this->subject->getDateField());
+        $this->subject->setDateField('data');
+        self::assertSame('crdate', $this->subject->getDateField());
+    }
+
+    #[Test]
+    public function invalidOrEmptyDaysAreNormalizedToNull(): void
+    {
+        $this->subject->setDateFrom('2021-02-30');
+        $this->subject->setDateTill('');
+        self::assertNull($this->subject->getDateFrom());
+        self::assertNull($this->subject->getDateTill());
+        $this->subject->setDateFrom('2021-01-31');
+        self::assertSame('2021-01-31', $this->subject->getDateFrom());
+    }
+
+    #[Test]
+    public function withOrderPreservesDateFilter(): void
+    {
+        $this->subject->setDateField('lastRun');
+        $this->subject->setDateFrom('2021-01-01');
+        $this->subject->setDateTill('2021-01-31');
+
+        $result = $this->subject->withOrder(null, QueryInterface::ORDER_ASCENDING);
+
+        self::assertSame('lastRun', $result->getDateField());
+        self::assertSame('2021-01-01', $result->getDateFrom());
+        self::assertSame('2021-01-31', $result->getDateTill());
+    }
+
+    #[Test]
+    public function hasFilterIsTrueOnlyWhenStatusOrDateRangeIsSet(): void
+    {
+        self::assertFalse($this->subject->hasFilter());
+        $this->subject->setStatus(0);
+        self::assertTrue($this->subject->hasFilter());
+        $this->subject->setStatus(null);
+        $this->subject->setDateTill('2021-01-31');
+        self::assertTrue($this->subject->hasFilter());
+    }
 }

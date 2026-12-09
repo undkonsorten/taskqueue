@@ -19,6 +19,25 @@ class Demand extends AbstractValueObject
     protected string $orderDirection = QueryInterface::ORDER_ASCENDING;
 
     /**
+     * Task property the date range applies to, one of the DATE_FIELDS.
+     */
+    protected string $dateField = self::DATE_FIELD_CREATED;
+
+    /**
+     * Inclusive start day of the date range, formatted Y-m-d (as submitted by <input type="date">).
+     */
+    protected ?string $dateFrom = null;
+
+    /**
+     * Inclusive end day of the date range, formatted Y-m-d.
+     */
+    protected ?string $dateTill = null;
+
+    public const DATE_FIELD_CREATED = 'crdate';
+    public const DATE_FIELD_LAST_RUN = 'lastRun';
+    public const DATE_FIELDS = [self::DATE_FIELD_CREATED, self::DATE_FIELD_LAST_RUN];
+
+    /**
      * @return int|null
      */
     public function getStatus(): ?int
@@ -54,8 +73,58 @@ class Demand extends AbstractValueObject
         $this->orderDirection = $orderDirection;
     }
 
+    public function getDateField(): string
+    {
+        return $this->dateField;
+    }
+
+    public function setDateField(string $dateField): void
+    {
+        $this->dateField = in_array($dateField, self::DATE_FIELDS, true) ? $dateField : self::DATE_FIELD_CREATED;
+    }
+
+    public function getDateFrom(): ?string
+    {
+        return $this->dateFrom;
+    }
+
+    public function setDateFrom(?string $dateFrom): void
+    {
+        $this->dateFrom = self::normalizeDay($dateFrom);
+    }
+
+    public function getDateTill(): ?string
+    {
+        return $this->dateTill;
+    }
+
+    public function setDateTill(?string $dateTill): void
+    {
+        $this->dateTill = self::normalizeDay($dateTill);
+    }
+
     /**
-     * Returns a clone of this demand with the sort order replaced, leaving the filter (status) untouched.
+     * Returns a valid Y-m-d day or null for empty/invalid input.
+     */
+    protected static function normalizeDay(?string $day): ?string
+    {
+        if ($day === null || trim($day) === '') {
+            return null;
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($day));
+        return $date !== false && $date->format('Y-m-d') === trim($day) ? $date->format('Y-m-d') : null;
+    }
+
+    /**
+     * Whether any filter (status or date range) is active, i.e. there is something to reset.
+     */
+    public function hasFilter(): bool
+    {
+        return $this->status !== null || $this->dateFrom !== null || $this->dateTill !== null;
+    }
+
+    /**
+     * Returns a clone of this demand with the sort order replaced, leaving the filters untouched.
      */
     public function withOrder(?string $property, string $direction): self
     {

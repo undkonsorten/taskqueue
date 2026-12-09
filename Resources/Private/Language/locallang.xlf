@@ -145,6 +145,24 @@
 			<trans-unit id="module.filter.label">
 				<source>Choose a status</source>
 			</trans-unit>
+			<trans-unit id="module.filter.reset">
+				<source>Reset</source>
+			</trans-unit>
+			<trans-unit id="module.filter.dateField">
+				<source>Date field</source>
+			</trans-unit>
+			<trans-unit id="module.filter.dateFrom">
+				<source>From</source>
+			</trans-unit>
+			<trans-unit id="module.filter.dateTill">
+				<source>Till</source>
+			</trans-unit>
+			<trans-unit id="module.sort.executionOrder">
+				<source>Sorted by execution order (priority, retries, oldest first). Click a column header to sort differently.</source>
+			</trans-unit>
+			<trans-unit id="module.sort.resetToExecutionOrder">
+				<source>Back to execution order</source>
+			</trans-unit>
 			<trans-unit id="button.deleteFailed">
 				<source>Delete failed</source>
 			</trans-unit>
