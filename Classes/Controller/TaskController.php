@@ -24,6 +24,7 @@ use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
+use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\CMS\Extbase\Property\TypeConverter\PersistentObjectConverter;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -125,7 +126,7 @@ class TaskController extends ActionController
         if ($this->arguments->hasArgument('demand')) {
             $propertyMappingConfiguration = $this->arguments['demand']->getPropertyMappingConfiguration();
             $propertyMappingConfiguration->allowCreationForSubProperty('status');
-            $propertyMappingConfiguration->allowProperties('status', 'orderBy', 'orderDirection');
+            $propertyMappingConfiguration->allowProperties('status', 'orderBy', 'orderDirection', 'dateField', 'dateFrom', 'dateTill');
             $propertyMappingConfiguration->setTypeConverterOption(PersistentObjectConverter::class, PersistentObjectConverter::CONFIGURATION_CREATION_ALLOWED, true);
         }
 
@@ -162,6 +163,12 @@ class TaskController extends ActionController
             'demand' => $demand,
             'status' => $status,
             'sortableColumns' => $this->buildSortableColumns($demand),
+            'filterActive' => $demand->hasFilter(),
+            'executionOrderDemand' => $demand->withOrder(null, QueryInterface::ORDER_ASCENDING),
+            'dateFields' => [
+                Demand::DATE_FIELD_CREATED => LocalizationUtility::translate('tx_taskqueue_domain_model_task.created_at', 'taskqueue'),
+                Demand::DATE_FIELD_LAST_RUN => LocalizationUtility::translate('tx_taskqueue_domain_model_task.last_run', 'taskqueue'),
+            ],
         ]);
         return $this->moduleTemplate->renderResponse('Task/List');
     }
