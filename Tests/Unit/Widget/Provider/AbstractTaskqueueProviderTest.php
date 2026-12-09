@@ -98,11 +98,11 @@ final class AbstractTaskqueueProviderTest extends UnitTestCase
     #[Test]
     public function getChartDataReturnsExpectedStructure(): void
     {
-        // Use a partial mock so DB calls in getNumberOfTasksInPeriod return 0
+        // Use a partial mock so the DB call in getNumberOfTasksPerDay returns no rows
         $provider = $this->getMockBuilder(FailedTasksProvider::class)
-            ->onlyMethods(['getNumberOfTasksInPeriod'])
+            ->onlyMethods(['getNumberOfTasksPerDay'])
             ->getMock();
-        $provider->method('getNumberOfTasksInPeriod')->willReturn(0);
+        $provider->method('getNumberOfTasksPerDay')->willReturn([]);
 
         $result = $provider->getChartData();
 

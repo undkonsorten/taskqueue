@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Undkonsorten\Taskqueue\Widget\Provider;
 
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-
 class IncomingTasksProvider extends AbstractTaskqueueProvider
 {
     /**
@@ -17,13 +14,9 @@ class IncomingTasksProvider extends AbstractTaskqueueProvider
     protected $datefield = 'crdate';
 
     #[\Override]
-    protected function getNumberOfTasksInPeriod(int $start, int $end): int
+    protected function getNumberOfTasksPerDay(int $start, int $end): array
     {
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_taskqueue_domain_model_task');
-        return (int)$queryBuilder
-            ->select('*')
-            ->from('tx_taskqueue_domain_model_task')->where($queryBuilder->expr()->gte($this->datefield, $start), $queryBuilder->expr()->lte($this->datefield, $end))->executeQuery()
-            ->rowCount();
+        return $this->countPerDay($start, $end, []);
     }
 
 }

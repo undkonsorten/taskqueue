@@ -4,6 +4,7 @@ namespace Undkonsorten\Taskqueue\Widget\Provider;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Undkonsorten\Taskqueue\Domain\Repository\TaskStatisticsRepository;
 use TYPO3\CMS\Dashboard\WidgetApi;
 use TYPO3\CMS\Dashboard\Widgets\ChartDataProviderInterface;
 
@@ -45,9 +46,18 @@ abstract class AbstractTaskqueueProvider implements ChartDataProviderInterface
      */
     protected $status = 0;
 
-    public function __construct(int $days = 31)
+    private ?TaskStatisticsRepository $statistics;
+
+    public function __construct(int $days = 31, ?TaskStatisticsRepository $statistics = null)
     {
         $this->days = $days;
+        $this->statistics = $statistics;
+    }
+
+    protected function getStatistics(): TaskStatisticsRepository
+    {
+        // makeInstance() does not inject constructor arguments for private services, so build it by hand when not injected
+        return $this->statistics ??= new TaskStatisticsRepository(GeneralUtility::makeInstance(ConnectionPool::class));
     }
 
     public function prepareData(): void {}
@@ -62,29 +72,19 @@ abstract class AbstractTaskqueueProvider implements ChartDataProviderInterface
      */
     public function getChartData(): array
     {
-        $period = 'lastMonth';
-
         $labels = [];
-        $data = [];
-
-        if ($period === 'lastWeek') {
-            for ($daysBefore = 7; $daysBefore--; $daysBefore > 0) {
-                $labels[] = date('d-m-Y', strtotime('-' . $daysBefore . ' day'));
-                $startPeriod = strtotime('-' . $daysBefore . ' day 0:00:00');
-                $endPeriod =  strtotime('-' . $daysBefore . ' day 23:59:59');
-
-                $data[] = $this->getNumberOfTasksInPeriod($startPeriod, $endPeriod);
-            }
+        $dayStarts = [];
+        for ($daysBefore = 30; $daysBefore >= 0; $daysBefore--) {
+            $dayStart = strtotime('-' . $daysBefore . ' day 0:00:00');
+            $dayStarts[] = $dayStart;
+            $labels[] = date('d-m-Y', $dayStart);
         }
 
-        if ($period === 'lastMonth') {
-            for ($daysBefore = 31; $daysBefore--; $daysBefore > 0) {
-                $labels[] = date('d-m-Y', strtotime('-' . $daysBefore . ' day'));
-                $startPeriod = strtotime('-' . $daysBefore . ' day 0:00:00');
-                $endPeriod =  strtotime('-' . $daysBefore . ' day 23:59:59');
-
-                $data[] = $this->getNumberOfTasksInPeriod($startPeriod, $endPeriod);
-            }
+        // one grouped query for the whole period instead of one query per day
+        $perDay = $this->getNumberOfTasksPerDay($dayStarts[0], strtotime('tomorrow 0:00:00') - 1);
+        $data = [];
+        foreach ($dayStarts as $dayStart) {
+            $data[] = $perDay[date('Y-m-d', $dayStart)] ?? 0;
         }
 
         return [
@@ -100,13 +100,30 @@ abstract class AbstractTaskqueueProvider implements ChartDataProviderInterface
         ];
     }
 
-    protected function getNumberOfTasksInPeriod(int $start, int $end): int
+    /**
+     * @return array<string,int> 'Y-m-d' (server time zone) => number of tasks
+     */
+    protected function getNumberOfTasksPerDay(int $start, int $end): array
     {
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_taskqueue_domain_model_task');
-        return (int)$queryBuilder
-            ->select('*')
-            ->from('tx_taskqueue_domain_model_task')->where($queryBuilder->expr()->eq('status', $this->status), $queryBuilder->expr()->gte($this->datefield, $start), $queryBuilder->expr()->lte($this->datefield, $end))->executeQuery()
-            ->rowCount();
+        return $this->countPerDay($start, $end, [$this->status]);
+    }
+
+    /**
+     * @param int[] $statuses empty = all statuses
+     * @return array<string,int>
+     */
+    protected function countPerDay(int $start, int $end, array $statuses): array
+    {
+        $statistics = $this->getStatistics();
+        // shift buckets by the current UTC offset so they line up with local midnight
+        $offset = (int)date('Z');
+        $buckets = $statistics->countPerBucket($this->datefield, $start, $end, 86400, $statuses, $offset);
+        $perDay = [];
+        foreach ($buckets as $bucketStart => $count) {
+            // $bucketStart is the UTC-shifted bucket start, i.e. local midnight
+            $perDay[date('Y-m-d', $bucketStart + 3600)] = $count;
+        }
+        return $perDay;
     }
 
 }
