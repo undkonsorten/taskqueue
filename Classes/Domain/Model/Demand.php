@@ -38,6 +38,11 @@ class Demand extends AbstractValueObject
     public const DATE_FIELDS = [self::DATE_FIELD_CREATED, self::DATE_FIELD_LAST_RUN];
 
     /**
+     * Sortable columns whose first click sorts descending (newest first).
+     */
+    public const DESCENDING_FIRST_PROPERTIES = ['crdate', 'lastRun'];
+
+    /**
      * @return int|null
      */
     public function getStatus(): ?int
@@ -135,15 +140,19 @@ class Demand extends AbstractValueObject
     }
 
     /**
-     * The direction a column header link should sort by next: toggles away from the current
-     * direction when the given property is already the active sort column, otherwise starts
-     * ascending.
+     * The direction a column header link should sort by next: flips the current direction when
+     * the given property is already the active sort column. Otherwise a click starts descending
+     * for the date columns (newest first) and ascending for all other columns.
      */
     public function getToggledDirectionFor(string $property): string
     {
-        if ($this->orderBy === $property && $this->orderDirection === QueryInterface::ORDER_ASCENDING) {
-            return QueryInterface::ORDER_DESCENDING;
+        if ($this->orderBy === $property) {
+            return $this->orderDirection === QueryInterface::ORDER_ASCENDING
+                ? QueryInterface::ORDER_DESCENDING
+                : QueryInterface::ORDER_ASCENDING;
         }
-        return QueryInterface::ORDER_ASCENDING;
+        return in_array($property, self::DESCENDING_FIRST_PROPERTIES, true)
+            ? QueryInterface::ORDER_DESCENDING
+            : QueryInterface::ORDER_ASCENDING;
     }
 }

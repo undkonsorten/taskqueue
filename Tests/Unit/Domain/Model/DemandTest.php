@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Undkonsorten\Taskqueue\Tests\Unit\Domain\Model;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -118,6 +119,40 @@ final class DemandTest extends UnitTestCase
         $this->subject->setOrderDirection(QueryInterface::ORDER_DESCENDING);
 
         self::assertSame(QueryInterface::ORDER_ASCENDING, $this->subject->getToggledDirectionFor('name'));
+    }
+
+    #[Test]
+    #[DataProvider('dateColumnProvider')]
+    public function getToggledDirectionForStartsDescendingForDateColumns(string $property): void
+    {
+        self::assertSame(QueryInterface::ORDER_DESCENDING, $this->subject->getToggledDirectionFor($property));
+
+        $this->subject->setOrderBy('name');
+        $this->subject->setOrderDirection(QueryInterface::ORDER_ASCENDING);
+        self::assertSame(QueryInterface::ORDER_DESCENDING, $this->subject->getToggledDirectionFor($property));
+    }
+
+    #[Test]
+    #[DataProvider('dateColumnProvider')]
+    public function getToggledDirectionForFlipsActiveDateColumn(string $property): void
+    {
+        $this->subject->setOrderBy($property);
+        $this->subject->setOrderDirection(QueryInterface::ORDER_DESCENDING);
+        self::assertSame(QueryInterface::ORDER_ASCENDING, $this->subject->getToggledDirectionFor($property));
+
+        $this->subject->setOrderDirection(QueryInterface::ORDER_ASCENDING);
+        self::assertSame(QueryInterface::ORDER_DESCENDING, $this->subject->getToggledDirectionFor($property));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function dateColumnProvider(): array
+    {
+        return [
+            'created' => ['crdate'],
+            'last run' => ['lastRun'],
+        ];
     }
 
     #[Test]
