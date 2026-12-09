@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+	<file source-language="en" datatype="plaintext" original="messages" product-name="taskqueue">
+		<header/>
+		<body>
+			<trans-unit id="health.success"><source>Queue is healthy</source></trans-unit>
+			<trans-unit id="health.warning"><source>Queue needs attention</source></trans-unit>
+			<trans-unit id="health.danger"><source>Queue is in trouble</source></trans-unit>
+			<trans-unit id="reason.failedLastHour"><source>Tasks failed within the last hour.</source></trans-unit>
+			<trans-unit id="reason.failedLastHourHigh"><source>Many tasks failed within the last hour.</source></trans-unit>
+			<trans-unit id="reason.waitGrowing"><source>The oldest task has been waiting for a while.</source></trans-unit>
+			<trans-unit id="reason.waitTooLong"><source>The oldest task has been waiting too long. Is a worker running?</source></trans-unit>
+			<trans-unit id="reason.stuckRunning"><source>Running tasks exceeded their TTL.</source></trans-unit>
+			<trans-unit id="lastFinished"><source>Last task finished %s ago.</source></trans-unit>
+			<trans-unit id="autoRefresh"><source>Auto refresh</source></trans-unit>
+			<trans-unit id="tile.waiting"><source>Waiting</source></trans-unit>
+			<trans-unit id="tile.running"><source>Running</source></trans-unit>
+			<trans-unit id="tile.failed"><source>Failed</source></trans-unit>
+			<trans-unit id="tile.finished24"><source>Finished (24h)</source></trans-unit>
+			<trans-unit id="tile.throughput"><source>Tasks / hour (24h)</source></trans-unit>
+			<trans-unit id="tile.failureRate"><source>Failure rate (24h)</source></trans-unit>
+			<trans-unit id="tile.oldestWaiting"><source>Oldest waiting</source></trans-unit>
+			<trans-unit id="chart.title"><source>Activity</source></trans-unit>
+			<trans-unit id="chart.created"><source>Created</source></trans-unit>
+			<trans-unit id="chart.finished"><source>Finished</source></trans-unit>
+			<trans-unit id="chart.failed"><source>Failed</source></trans-unit>
+			<trans-unit id="stuck.title"><source>Stuck running tasks (TTL exceeded)</source></trans-unit>
+			<trans-unit id="failedTasks.title"><source>Latest failed tasks</source></trans-unit>
+			<trans-unit id="failedTasks.none"><source>No failed tasks.</source></trans-unit>
+			<trans-unit id="byName.title"><source>By task type</source></trans-unit>
+			<trans-unit id="byName.name"><source>Task</source></trans-unit>
+			<trans-unit id="latest.title"><source>Latest tasks</source></trans-unit>
+			<trans-unit id="task.status"><source>Status</source></trans-unit>
+			<trans-unit id="task.retries"><source>Retries left</source></trans-unit>
+			<trans-unit id="task.age"><source>Last change</source></trans-unit>
+			<trans-unit id="task.message"><source>Message</source></trans-unit>
+			<trans-unit id="task.show"><source>Show</source></trans-unit>
+			<trans-unit id="task.retry"><source>Retry</source></trans-unit>
+			<trans-unit id="cleanup"><source>%s finished, failed or terminated tasks are older than 90 days (see taskqueue:delete-tasks).</source></trans-unit>
+		</body>
+	</file>
+</xliff>

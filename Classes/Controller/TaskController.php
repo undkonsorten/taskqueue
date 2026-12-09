@@ -12,6 +12,7 @@ use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Information\Typo3Version;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Pagination\SimplePagination;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
@@ -31,6 +32,7 @@ use Undkonsorten\Taskqueue\Domain\Model\Demand;
 use Undkonsorten\Taskqueue\Domain\Model\Task;
 use Undkonsorten\Taskqueue\Domain\Model\TaskInterface;
 use Undkonsorten\Taskqueue\Domain\Repository\TaskRepository;
+use Undkonsorten\Taskqueue\Service\DashboardService;
 
 /***************************************************************
  *
@@ -91,7 +93,9 @@ class TaskController extends ActionController
         PersistenceManagerInterface $persistenceManager,
         ModuleTemplateFactory $moduleTemplateFactory,
         IconFactory $iconFactory,
-        private readonly Typo3Version $typo3Version
+        private readonly Typo3Version $typo3Version,
+        private readonly DashboardService $dashboardService,
+        private readonly PageRenderer $pageRenderer,
     ) {
         $this->taskRepository = $taskRepository;
         $this->persitenceManager = $persistenceManager;
@@ -129,6 +133,17 @@ class TaskController extends ActionController
             $propertyMappingConfiguration->setTypeConverterOption(PersistentObjectConverter::class, PersistentObjectConverter::CONFIGURATION_CREATION_ALLOWED, true);
         }
 
+    }
+
+    /**
+     * Landing page: health and statistics of the queue.
+     */
+    public function dashboardAction(string $range = DashboardService::DEFAULT_RANGE): ResponseInterface
+    {
+        $this->pageRenderer->loadJavaScriptModule('@undkonsorten/taskqueue/dashboard.js');
+        $this->pageRenderer->addCssFile('EXT:taskqueue/Resources/Public/Css/dashboard.css');
+        $this->moduleTemplate->assignMultiple($this->dashboardService->build($range));
+        return $this->moduleTemplate->renderResponse('Dashboard/Index');
     }
 
     /**
@@ -382,6 +397,12 @@ class TaskController extends ActionController
             $createLinkButton = static fn () => $buttonBar->makeLinkButton();
         }
         $buttons = [
+            [
+                'table' => 'tx_taskqueue_domain_model_task',
+                'label' => 'module.dashboard',
+                'action' => 'dashboard',
+                'icon' => 'tx-taskqueue-dashboard',
+            ],
             [
                 'table' => 'tx_taskqueue_domain_model_task',
                 'label' => 'module.list',

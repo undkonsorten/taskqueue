@@ -133,6 +133,9 @@
 			<trans-unit id="pagination.last">
 				<source>Last</source>
 			</trans-unit>
+			<trans-unit id="module.dashboard">
+				<source>Dashboard</source>
+			</trans-unit>
 			<trans-unit id="module.list">
 				<source>List</source>
 			</trans-unit>

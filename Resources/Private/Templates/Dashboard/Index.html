@@ -1,0 +1,113 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default"/>
+
+<f:section name="content">
+	<div class="taskqueue-dashboard" data-refresh-interval="{refreshInterval}">
+
+		<div class="alert alert-{health.level} tqd-health">
+			<strong><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:health.{health.level}"/></strong>
+			<f:for each="{health.reasons}" as="reason">
+				<span class="tqd-reason"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:reason.{reason}"/></span>
+			</f:for>
+			<span class="tqd-health-meta">
+				<f:if condition="{lastFinishedLabel}">
+					<f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:lastFinished" arguments="{0: lastFinishedLabel}"/>
+				</f:if>
+				<f:if condition="{refreshInterval}">
+					<label class="tqd-refresh"><input type="checkbox" id="tqd-auto-refresh"/> <f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:autoRefresh"/></label>
+				</f:if>
+			</span>
+		</div>
+
+		<div class="tqd-tiles">
+			<f:link.action action="list" arguments="{demand: {status: 0}}" class="tqd-tile"><span class="tqd-value">{waitingTotal}</span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.waiting"/></span></f:link.action>
+			<f:link.action action="list" arguments="{demand: {status: 1}}" class="tqd-tile"><span class="tqd-value">{counts.1}</span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.running"/></span></f:link.action>
+			<f:link.action action="list" arguments="{demand: {status: 3}}" class="tqd-tile tqd-tile-danger"><span class="tqd-value">{counts.3}</span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.failed"/></span></f:link.action>
+			<f:link.action action="list" arguments="{demand: {status: 2}}" class="tqd-tile"><span class="tqd-value">{finished24}</span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.finished24"/></span></f:link.action>
+			<div class="tqd-tile"><span class="tqd-value">{throughputPerHour}</span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.throughput"/></span></div>
+			<div class="tqd-tile"><span class="tqd-value">{failureRate24}</span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.failureRate"/></span></div>
+			<div class="tqd-tile"><span class="tqd-value"><f:if condition="{waitLabel}"><f:then>{waitLabel}</f:then><f:else>–</f:else></f:if></span><span class="tqd-label"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.oldestWaiting"/></span></div>
+		</div>
+
+		<div class="tqd-panel">
+			<div class="tqd-panel-header">
+				<h2><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:chart.title"/></h2>
+				<div class="btn-group">
+					<f:for each="{ranges}" as="r">
+						<f:link.action action="dashboard" arguments="{range: r}" class="btn btn-sm btn-{f:if(condition: '{r} == {range}', then: 'primary', else: 'default')}">{r}</f:link.action>
+					</f:for>
+				</div>
+			</div>
+			<div class="tqd-chart">
+				<f:for each="{chart.bars}" as="bar">
+					<div class="tqd-bar" title="{bar.label}: {bar.created} / {bar.finished} / {bar.failed}">
+						<div class="tqd-bar-stack">
+							<span class="tqd-seg tqd-created" style="height: {bar.createdPct}%"></span>
+							<span class="tqd-seg tqd-finished" style="height: {bar.finishedPct}%"></span>
+							<span class="tqd-seg tqd-failed" style="height: {bar.failedPct}%"></span>
+						</div>
+						<span class="tqd-bar-label">{bar.label}</span>
+					</div>
+				</f:for>
+			</div>
+			<p class="tqd-legend">
+				<span class="tqd-key tqd-created"></span> <f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:chart.created"/>
+				<span class="tqd-key tqd-finished"></span> <f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:chart.finished"/>
+				<span class="tqd-key tqd-failed"></span> <f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:chart.failed"/>
+			</p>
+		</div>
+
+		<f:if condition="{stuckTasks}">
+			<div class="tqd-panel">
+				<h2><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:stuck.title"/></h2>
+				<f:render partial="Dashboard/TaskTable" arguments="{tasks: stuckTasks, showMessage: false}"/>
+			</div>
+		</f:if>
+
+		<div class="tqd-panel">
+			<h2><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:failedTasks.title"/></h2>
+			<f:if condition="{failedTasks}">
+				<f:then><f:render partial="Dashboard/TaskTable" arguments="{tasks: failedTasks, showMessage: true, retry: true}"/></f:then>
+				<f:else><p class="text-muted"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:failedTasks.none"/></p></f:else>
+			</f:if>
+		</div>
+
+		<div class="tqd-panel">
+			<h2><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:byName.title"/></h2>
+			<table class="table table-striped table-hover">
+				<thead><tr>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:byName.name"/></th>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.waiting"/></th>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.running"/></th>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.failed"/></th>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.finished24"/></th>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.failureRate"/></th>
+					<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:tile.oldestWaiting"/></th>
+				</tr></thead>
+				<tbody>
+				<f:for each="{byName}" as="row">
+					<tr>
+						<td title="{row.name}">{row.name}</td>
+						<td>{row.waiting}</td>
+						<td>{row.counts.1}</td>
+						<td>{row.counts.3}</td>
+						<td>{row.finishedSince}</td>
+						<td>{row.failureRate}</td>
+						<td><f:if condition="{row.waitLabel}"><f:then>{row.waitLabel}</f:then><f:else>–</f:else></f:if></td>
+					</tr>
+				</f:for>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="tqd-panel">
+			<h2><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:latest.title"/></h2>
+			<f:render partial="Dashboard/TaskTable" arguments="{tasks: latestTasks, showMessage: false}"/>
+		</div>
+
+		<f:if condition="{cleanupCandidates}">
+			<p class="text-muted"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:cleanup" arguments="{0: cleanupCandidates}"/></p>
+		</f:if>
+	</div>
+</f:section>
+</html>

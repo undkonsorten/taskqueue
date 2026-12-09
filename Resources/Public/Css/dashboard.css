@@ -1,0 +1,20 @@
+.taskqueue-dashboard .tqd-health { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.taskqueue-dashboard .tqd-health-meta { margin-left: auto; display: flex; gap: 1rem; align-items: center; }
+.taskqueue-dashboard .tqd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.taskqueue-dashboard .tqd-tile { display: flex; flex-direction: column; padding: 1rem; border: 1px solid var(--typo3-component-border-color, #ccc); border-radius: var(--typo3-component-border-radius, 4px); background: var(--typo3-component-bg, #fff); color: inherit; text-decoration: none; }
+.taskqueue-dashboard a.tqd-tile:hover { border-color: var(--typo3-state-primary-bg, #0078e6); }
+.taskqueue-dashboard .tqd-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; }
+.taskqueue-dashboard .tqd-tile-danger .tqd-value { color: var(--typo3-state-danger-bg, #c83c3c); }
+.taskqueue-dashboard .tqd-label { font-size: .85rem; opacity: .75; }
+.taskqueue-dashboard .tqd-panel { margin-bottom: 1.5rem; }
+.taskqueue-dashboard .tqd-panel-header { display: flex; justify-content: space-between; align-items: center; }
+.taskqueue-dashboard .tqd-chart { display: flex; align-items: flex-end; gap: 2px; height: 160px; padding: .5rem 0 0; }
+.taskqueue-dashboard .tqd-bar { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.taskqueue-dashboard .tqd-bar-stack { flex: 1; width: 100%; display: flex; align-items: flex-end; gap: 1px; }
+.taskqueue-dashboard .tqd-seg { flex: 1; min-height: 0; }
+.taskqueue-dashboard .tqd-bar-label { font-size: .65rem; opacity: .6; white-space: nowrap; overflow: hidden; }
+.taskqueue-dashboard .tqd-created { background: var(--typo3-state-info-bg, #3a87c8); }
+.taskqueue-dashboard .tqd-finished { background: var(--typo3-state-success-bg, #4a9d5b); }
+.taskqueue-dashboard .tqd-failed { background: var(--typo3-state-danger-bg, #c83c3c); }
+.taskqueue-dashboard .tqd-legend .tqd-key { display: inline-block; width: .8rem; height: .8rem; margin: 0 .25rem 0 1rem; vertical-align: middle; }
+.taskqueue-dashboard .tqd-message { max-width: 28rem; word-break: break-word; }
