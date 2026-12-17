@@ -195,10 +195,19 @@ class TaskRepository extends Repository
     public function findByDemand(Demand $demand)
     {
         $query = $this->createQuery();
+        $constraints = [];
         if (!is_null($demand->getStatus())) {
-            $query->matching(
-                $query->logicalAnd($query->equals('status', $demand->getStatus()))
-            );
+            $constraints[] = $query->equals('status', $demand->getStatus());
+        }
+        $dateField = $demand->getDateField();
+        if ($demand->getDateFrom() !== null) {
+            $constraints[] = $query->greaterThanOrEqual($dateField, $this->dateBoundary($dateField, $demand->getDateFrom() . ' 00:00:00'));
+        }
+        if ($demand->getDateTill() !== null) {
+            $constraints[] = $query->lessThanOrEqual($dateField, $this->dateBoundary($dateField, $demand->getDateTill() . ' 23:59:59'));
+        }
+        if ($constraints !== []) {
+            $query->matching($query->logicalAnd(...$constraints));
         }
         if ($demand->getOrderBy() !== null && in_array($demand->getOrderBy(), self::SORTABLE_PROPERTIES, true)) {
             $query->setOrderings([$demand->getOrderBy() => $demand->getOrderDirection()]);
@@ -206,4 +215,14 @@ class TaskRepository extends Repository
         return $query->execute();
     }
 
+    /**
+     * crdate is stored as unix timestamp, last_run as DATETIME string.
+     */
+    protected function dateBoundary(string $dateField, string $dateTime): int|string
+    {
+        if ($dateField === Demand::DATE_FIELD_LAST_RUN) {
+            return $dateTime;
+        }
+        return (new \DateTimeImmutable($dateTime))->getTimestamp();
+    }
 }

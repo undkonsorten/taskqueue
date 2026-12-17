@@ -286,4 +286,59 @@ final class TaskRepositoryTest extends FunctionalTestCase
         self::assertSame([2, 3, 1], $demandUids);
         self::assertSame($runableUids, $demandUids);
     }
+
+    /**
+     * SortableTasks.csv: crdate 1000001/1000002/1000003 (1970-01-12, all the same day) and last_run
+     * 2021-01-01 (uid 1), 2021-01-03 (uid 2), 2021-01-02 (uid 3).
+     */
+    #[Test]
+    public function findByDemandFiltersLastRunByInclusiveDayRange(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/SortableTasks.csv');
+
+        $demand = new Demand();
+        $demand->setDateField('lastRun');
+        $demand->setDateFrom('2021-01-02');
+        $demand->setDateTill('2021-01-03');
+        $demand->setOrderBy('lastRun');
+
+        $uids = array_map(static fn($task) => $task->getUid(), iterator_to_array($this->subject->findByDemand($demand)));
+
+        self::assertSame([3, 2], $uids);
+    }
+
+    #[Test]
+    public function findByDemandFiltersLastRunWithOnlyFromOrOnlyTill(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/SortableTasks.csv');
+
+        $from = new Demand();
+        $from->setDateField('lastRun');
+        $from->setDateFrom('2021-01-03');
+        self::assertSame(1, $this->subject->findByDemand($from)->count());
+
+        $till = new Demand();
+        $till->setDateField('lastRun');
+        $till->setDateTill('2021-01-01');
+        self::assertSame(1, $this->subject->findByDemand($till)->count());
+    }
+
+    #[Test]
+    public function findByDemandFiltersCreatedDateAndCombinesWithStatus(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/SortableTasks.csv');
+        $day = (new \DateTimeImmutable('@1000002'))->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d');
+
+        $demand = new Demand();
+        $demand->setDateFrom($day);
+        $demand->setDateTill($day);
+        self::assertSame(3, $this->subject->findByDemand($demand)->count());
+
+        $demand->setStatus(1);
+        self::assertSame(1, $this->subject->findByDemand($demand)->count());
+
+        $demand->setDateFrom('2099-01-01');
+        $demand->setDateTill(null);
+        self::assertSame(0, $this->subject->findByDemand($demand)->count());
+    }
 }

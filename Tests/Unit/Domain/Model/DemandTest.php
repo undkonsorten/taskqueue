@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Undkonsorten\Taskqueue\Tests\Unit\Domain\Model;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -118,5 +119,92 @@ final class DemandTest extends UnitTestCase
         $this->subject->setOrderDirection(QueryInterface::ORDER_DESCENDING);
 
         self::assertSame(QueryInterface::ORDER_ASCENDING, $this->subject->getToggledDirectionFor('name'));
+    }
+
+    #[Test]
+    #[DataProvider('dateColumnProvider')]
+    public function getToggledDirectionForStartsDescendingForDateColumns(string $property): void
+    {
+        self::assertSame(QueryInterface::ORDER_DESCENDING, $this->subject->getToggledDirectionFor($property));
+
+        $this->subject->setOrderBy('name');
+        $this->subject->setOrderDirection(QueryInterface::ORDER_ASCENDING);
+        self::assertSame(QueryInterface::ORDER_DESCENDING, $this->subject->getToggledDirectionFor($property));
+    }
+
+    #[Test]
+    #[DataProvider('dateColumnProvider')]
+    public function getToggledDirectionForFlipsActiveDateColumn(string $property): void
+    {
+        $this->subject->setOrderBy($property);
+        $this->subject->setOrderDirection(QueryInterface::ORDER_DESCENDING);
+        self::assertSame(QueryInterface::ORDER_ASCENDING, $this->subject->getToggledDirectionFor($property));
+
+        $this->subject->setOrderDirection(QueryInterface::ORDER_ASCENDING);
+        self::assertSame(QueryInterface::ORDER_DESCENDING, $this->subject->getToggledDirectionFor($property));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function dateColumnProvider(): array
+    {
+        return [
+            'created' => ['crdate'],
+            'last run' => ['lastRun'],
+        ];
+    }
+
+    #[Test]
+    public function dateFilterDefaultsToCreatedWithoutRange(): void
+    {
+        self::assertSame('crdate', $this->subject->getDateField());
+        self::assertNull($this->subject->getDateFrom());
+        self::assertNull($this->subject->getDateTill());
+    }
+
+    #[Test]
+    public function invalidDateFieldFallsBackToCreated(): void
+    {
+        $this->subject->setDateField('lastRun');
+        self::assertSame('lastRun', $this->subject->getDateField());
+        $this->subject->setDateField('data');
+        self::assertSame('crdate', $this->subject->getDateField());
+    }
+
+    #[Test]
+    public function invalidOrEmptyDaysAreNormalizedToNull(): void
+    {
+        $this->subject->setDateFrom('2021-02-30');
+        $this->subject->setDateTill('');
+        self::assertNull($this->subject->getDateFrom());
+        self::assertNull($this->subject->getDateTill());
+        $this->subject->setDateFrom('2021-01-31');
+        self::assertSame('2021-01-31', $this->subject->getDateFrom());
+    }
+
+    #[Test]
+    public function withOrderPreservesDateFilter(): void
+    {
+        $this->subject->setDateField('lastRun');
+        $this->subject->setDateFrom('2021-01-01');
+        $this->subject->setDateTill('2021-01-31');
+
+        $result = $this->subject->withOrder(null, QueryInterface::ORDER_ASCENDING);
+
+        self::assertSame('lastRun', $result->getDateField());
+        self::assertSame('2021-01-01', $result->getDateFrom());
+        self::assertSame('2021-01-31', $result->getDateTill());
+    }
+
+    #[Test]
+    public function hasFilterIsTrueOnlyWhenStatusOrDateRangeIsSet(): void
+    {
+        self::assertFalse($this->subject->hasFilter());
+        $this->subject->setStatus(0);
+        self::assertTrue($this->subject->hasFilter());
+        $this->subject->setStatus(null);
+        $this->subject->setDateTill('2021-01-31');
+        self::assertTrue($this->subject->hasFilter());
     }
 }
