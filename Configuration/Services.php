@@ -7,7 +7,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Reference;
 use TYPO3\CMS\Backend\View\BackendViewFactory;
 use TYPO3\CMS\Dashboard\Dashboard;
-use TYPO3\CMS\Dashboard\Widgets\BarChartWidget;
+use Undkonsorten\Taskqueue\Widget\ReadableBarChartWidget;
 use Undkonsorten\Taskqueue\Widget\LatestTasksWidget;
 use Undkonsorten\Taskqueue\Widget\Provider\FailedTasksProvider;
 use Undkonsorten\Taskqueue\Widget\Provider\FinishedTasksProvider;
@@ -36,7 +36,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ]);
 
         $services->set('dashboard.widget.taskqueue.failedTasks')
-            ->class(BarChartWidget::class)
+            ->class(ReadableBarChartWidget::class)
             ->arg('$dataProvider', new Reference(FailedTasksProvider::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$options', ['refreshAvailable' => true])
@@ -51,7 +51,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ]);
 
         $services->set('dashboard.widget.taskqueue.finishedTasks')
-            ->class(BarChartWidget::class)
+            ->class(ReadableBarChartWidget::class)
             ->arg('$dataProvider', new Reference(FinishedTasksProvider::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$options', ['refreshAvailable' => true])
@@ -66,7 +66,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ]);
 
         $services->set('dashboard.widget.taskqueue.icomingTasks')
-            ->class(BarChartWidget::class)
+            ->class(ReadableBarChartWidget::class)
             ->arg('$dataProvider', new Reference(IncomingTasksProvider::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$options', ['refreshAvailable' => true])
@@ -80,7 +80,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ]);
 
         $services->set('dashboard.widget.taskqueue.taskThroughput')
-            ->class(BarChartWidget::class)
+            ->class(ReadableBarChartWidget::class)
             ->arg('$dataProvider', new Reference(TaskThroughputProvider::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$options', ['refreshAvailable' => true])
@@ -94,7 +94,7 @@ return static function (ContainerConfigurator $configurator, ContainerBuilder $c
             ]);
 
         $services->set('dashboard.widget.taskqueue.waitingTasks')
-            ->class(BarChartWidget::class)
+            ->class(ReadableBarChartWidget::class)
             ->arg('$dataProvider', new Reference(WaitingTasksProvider::class))
             ->arg('$backendViewFactory', new Reference(BackendViewFactory::class))
             ->arg('$options', ['refreshAvailable' => true])

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Undkonsorten\Taskqueue\Tests\Unit\Widget\Provider;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 use Undkonsorten\Taskqueue\Domain\Model\TaskInterface;
@@ -115,5 +116,30 @@ final class AbstractTaskqueueProviderTest extends UnitTestCase
         // 31 data points for lastMonth
         self::assertCount(31, $result['labels']);
         self::assertCount(31, $result['datasets'][0]['data']);
+    }
+
+    #[Test]
+    #[DataProvider('providerClassProvider')]
+    public function datasetHasBarColour(string $class): void
+    {
+        $provider = $this->getMockBuilder($class)
+            ->onlyMethods(['getNumberOfTasksPerDay'])
+            ->getMock();
+        $provider->method('getNumberOfTasksPerDay')->willReturn([]);
+
+        $dataset = $provider->getChartData()['datasets'][0];
+
+        self::assertMatchesRegularExpression('/^#[0-9a-f]{6}$/', $dataset['backgroundColor']);
+    }
+
+    public static function providerClassProvider(): array
+    {
+        return [
+            'FailedTasksProvider' => [FailedTasksProvider::class],
+            'FinishedTasksProvider' => [FinishedTasksProvider::class],
+            'WaitingTasksProvider' => [WaitingTasksProvider::class],
+            'IncomingTasksProvider' => [IncomingTasksProvider::class],
+            'TaskThroughputProvider' => [TaskThroughputProvider::class],
+        ];
     }
 }

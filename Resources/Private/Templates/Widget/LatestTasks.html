@@ -37,7 +37,7 @@
 								<td>
 									<f:if condition="{task.status} == 2">
 										<f:then>
-											<span style="opacity:0.3">
+											<span style="opacity: 0.65">
 												{task.message}
 											</span>
 										</f:then>
@@ -51,7 +51,7 @@
 										<f:if condition="{task.retries}">
 											<f:then>{task.retries}
 											</f:then>
-											<f:else><span style="opacity: 0.3">0</span>
+											<f:else><span style="opacity: 0.65">0</span>
 											</f:else>
 										</f:if>
 									</f:if>

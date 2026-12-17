@@ -6,6 +6,8 @@ namespace Undkonsorten\Taskqueue\Widget\Provider;
 
 class IncomingTasksProvider extends AbstractTaskqueueProvider
 {
+    protected string $color = '#2f7fd1';
+
     /**
      * @var string
      */

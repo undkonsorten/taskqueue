@@ -5,7 +5,6 @@ namespace Undkonsorten\Taskqueue\Widget\Provider;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Undkonsorten\Taskqueue\Domain\Repository\TaskStatisticsRepository;
-use TYPO3\CMS\Dashboard\WidgetApi;
 use TYPO3\CMS\Dashboard\Widgets\ChartDataProviderInterface;
 
 abstract class AbstractTaskqueueProvider implements ChartDataProviderInterface
@@ -18,6 +17,11 @@ abstract class AbstractTaskqueueProvider implements ChartDataProviderInterface
      * @var string
      */
     protected $title = 'Failed by tasks by entry date';
+
+    /**
+     * Bar colour, a mid-tone that is readable on light and dark backgrounds
+     */
+    protected string $color = '#2f7fd1';
 
     /**
      * @var int
@@ -92,7 +96,8 @@ abstract class AbstractTaskqueueProvider implements ChartDataProviderInterface
             'datasets' => [
                 [
                     'label' => 'Number of tasks',
-                    'borderColor' => WidgetApi::getDefaultChartColors()[0],
+                    'backgroundColor' => $this->color,
+                    'borderColor' => $this->color,
                     'fill' => false,
                     'data' => $data,
                 ],
