@@ -21,7 +21,7 @@ class LatestTasksProvider implements ListDataProviderInterface
         /**@var $queryBuilder QueryBuilder**/
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('tx_taskqueue_domain_model_task');
         return $queryBuilder
-            ->select('*')
+            ->select('uid', 'name', 'status', 'crdate', 'tstamp')
             ->from('tx_taskqueue_domain_model_task')
             ->orderBy('crdate', 'DESC')->setMaxResults(7)->executeQuery()
             ->fetchAllAssociative();

@@ -16,7 +16,7 @@ return [
         'extensionName' => 'Taskqueue',
         'controllerActions' => [
             TaskController::class => [
-                'list', 'show', 'delete', 'run', 'deleteFinished', 'deleteFailed', 'reactivate', 'search', 'searchUid', 'searchResult',
+                'dashboard', 'list', 'show', 'delete', 'run', 'deleteFinished', 'deleteFailed', 'reactivate', 'search', 'searchUid', 'searchResult',
             ],
         ],
     ],

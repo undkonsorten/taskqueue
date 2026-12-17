@@ -1,2 +1,11 @@
 # cat=FeatureSwitch; type=boolean; label=Activate TTL (time to live) for tasks, default value is 900 seconds
 activateTTL = 0
+
+# cat=Dashboard; type=int+; label=Dashboard: waiting time in minutes of the oldest runnable task after which the queue is shown as unhealthy
+dashboardWaitThresholdMinutes = 15
+
+# cat=Dashboard; type=int+; label=Dashboard: number of tasks failed within the last hour after which the queue is shown as unhealthy
+dashboardFailureThreshold = 10
+
+# cat=Dashboard; type=int+; label=Dashboard: auto refresh interval in seconds (0 disables the refresh toggle)
+dashboardRefreshInterval = 30

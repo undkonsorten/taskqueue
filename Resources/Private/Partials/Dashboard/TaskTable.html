@@ -1,0 +1,29 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<table class="table table-striped table-hover">
+	<thead><tr>
+		<th>UID</th>
+		<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:byName.name"/></th>
+		<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:task.status"/></th>
+		<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:task.retries"/></th>
+		<th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:task.age"/></th>
+		<f:if condition="{showMessage}"><th><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:task.message"/></th></f:if>
+		<th></th>
+	</tr></thead>
+	<tbody>
+	<f:for each="{tasks}" as="task">
+		<tr>
+			<td>{task.uid}</td>
+			<td title="{task.name}">{task.shortName}</td>
+			<td><f:render partial="Task/Status" arguments="{task: task}"/></td>
+			<td>{task.retries}</td>
+			<td>{task.ageLabel}</td>
+			<f:if condition="{showMessage}"><td class="tqd-message"><f:format.crop maxCharacters="160">{task.message}</f:format.crop></td></f:if>
+			<td class="text-end">
+				<f:link.action action="show" arguments="{task: task.uid}" class="btn btn-default btn-sm"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:task.show"/></f:link.action>
+				<f:if condition="{retry}"><f:link.action action="reactivate" arguments="{task: task.uid}" class="btn btn-default btn-sm"><f:translate key="LLL:EXT:taskqueue/Resources/Private/Language/locallang_dashboard.xlf:task.retry"/></f:link.action></f:if>
+			</td>
+		</tr>
+	</f:for>
+	</tbody>
+</table>
+</html>

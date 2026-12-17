@@ -5,6 +5,10 @@ declare(strict_types=1);
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 
 return [
+    'tx-taskqueue-dashboard' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:taskqueue/Resources/Public/Icons/dashboard.svg',
+    ],
     'tx-taskqueue-status-finished' => [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:taskqueue/Resources/Public/Icons/finished.svg',

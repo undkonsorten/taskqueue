@@ -8,6 +8,8 @@ use Undkonsorten\Taskqueue\Domain\Model\TaskInterface;
 
 class FailedTasksProvider extends AbstractTaskqueueProvider
 {
+    protected string $color = '#d9534f';
+
     /**
      * @var string
      */

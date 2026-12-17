@@ -8,6 +8,8 @@ use Undkonsorten\Taskqueue\Domain\Model\TaskInterface;
 
 class TaskThroughputProvider extends AbstractTaskqueueProvider
 {
+    protected string $color = '#8b6fd6';
+
     /**
      * @var string
      */
