@@ -97,7 +97,7 @@
 		},
 		"typo3/cms": {
 			"extension-key": "taskqueue",
-			"version": "9.6.3",
+			"version": "9.7.1",
 			"web-dir": ".Build/public",
 			"Package": {
 				"providesPackages": {}
